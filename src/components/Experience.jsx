@@ -1,80 +1,76 @@
-import { useEffect, useState } from 'react';
-import { supabase } from '../supabaseClient';
+import { experiences } from '../data/portfolioData';
+import ExperienceVisual from './ExperienceVisuals';
+import TypewriterHeading from './TypewriterHeading';
+import Reveal from './Reveal';
 
 const Experience = () => {
-  const [experienceData, setExperienceData] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchExperience = async () => {
-      const { data, error } = await supabase
-        .from('experience')
-        .select('*')
-        .order('order_index', { ascending: true });
-
-      if (error) {
-        console.error('Error fetching experience:', error);
-      } else {
-        setExperienceData(data || []);
-      }
-      setLoading(false);
-    };
-
-    fetchExperience();
-  }, []);
-
   return (
-    <section className="py-section-gap-mobile md:py-section-gap-desktop relative z-20" id="experience">
-      <div className="max-w-container-max mx-auto px-gutter">
-        <div className="flex flex-col items-center mb-16 text-center">
-          <span className="font-label-caps text-label-caps text-primary tracking-widest uppercase mb-2">Journey</span>
-          <h2 className="font-headline-md text-headline-md text-on-surface">Experience</h2>
-          <div className="w-16 h-1 bg-gradient-primary mt-4 rounded-full"></div>
-        </div>
+    <section id="experience" className="py-24 sm:py-32 px-4 sm:px-6 border-t border-line">
+      <div className="max-w-container mx-auto">
+        <p className="font-mono text-[11px] tracking-[0.2em] text-subtle uppercase mb-3">
+          WORK & TECHNICAL EXPERIENCE
+        </p>
+        <TypewriterHeading
+          text="Experience & Journey"
+          className="font-display font-bold text-4xl sm:text-5xl text-ink tracking-tight mb-4 min-h-[1.15em]"
+        />
+        <p className="text-muted text-sm sm:text-[15px] mb-16 max-w-xl">
+          Enterprise network infrastructure, freelance data engineering & ML pipelines, bilingual AI evaluation, and hands-on field work.
+        </p>
 
-        {loading ? (
-          <div className="text-center text-on-surface-variant font-body-md text-body-md">Loading experience...</div>
-        ) : experienceData.length === 0 ? (
-          <div className="text-center text-on-surface-variant font-body-md text-body-md">No experience found. Add some in Supabase!</div>
-        ) : (
-          <div className="max-w-3xl mx-auto relative">
-            <div className="absolute left-[11px] top-0 bottom-0 timeline-line"></div>
-            
-            <div className="flex flex-col gap-12">
-              {experienceData.map((exp) => (
-                <div key={exp.id} className="relative pl-12 group">
-                  <div className="absolute left-0 top-2 timeline-dot group-hover:scale-150 transition-transform duration-300"></div>
-                  
-                  <div className="glass-card p-6 rounded-xl group-hover:-translate-y-1 transition-transform duration-300">
-                    <div className="flex flex-col md:flex-row md:justify-between md:items-start mb-4">
-                      <div>
-                        <h3 className="font-headline-sm text-headline-sm text-on-surface">{exp.role}</h3>
-                        <div className="text-primary font-body-md text-body-md">{exp.company}</div>
-                      </div>
-                      {exp.period && (
-                        <div className="text-on-surface-variant font-label-caps text-label-caps mt-2 md:mt-0 uppercase bg-surface-variant/50 px-3 py-1 rounded-full inline-block w-max">
-                          {exp.period}
-                        </div>
-                      )}
+        {/* Zigzag rows with bespoke live animated visuals */}
+        <div className="flex flex-col gap-16 sm:gap-24">
+          {experiences.map((exp, idx) => {
+            const isEven = idx % 2 === 0;
+            return (
+              <Reveal key={exp.id} delay={0.05}>
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                  <div className={`lg:col-span-6 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <span className="font-mono text-[11px] tracking-[0.16em] text-subtle uppercase">
+                        {String(idx + 1).padStart(2, '0')} · {exp.org}
+                      </span>
+                      <span className="font-mono text-[11px] text-subtle">
+                        {exp.period}
+                      </span>
                     </div>
-                    {exp.description && (
-                      <p className="font-body-md text-body-md text-on-surface-variant mb-4">
-                        {exp.description}
-                      </p>
-                    )}
-                    {exp.responsibilities && exp.responsibilities.length > 0 && (
-                      <ul className="list-disc list-inside space-y-1 text-on-surface-variant font-body-md text-body-md">
-                        {exp.responsibilities.map((item, idx) => (
-                          <li key={idx}>{item}</li>
-                        ))}
-                      </ul>
-                    )}
+
+                    <h3 className="font-display font-bold text-2xl sm:text-3xl text-ink tracking-tight mb-1.5">
+                      {exp.role}
+                    </h3>
+                    <p className="font-mono text-[11px] text-subtle mb-4">
+                      {exp.location}
+                    </p>
+
+                    <ul className="space-y-2.5 text-muted text-sm sm:text-[15px] leading-relaxed mb-6">
+                      {exp.highlights.map((bullet, bIdx) => (
+                        <li key={bIdx} className="flex gap-3">
+                          <span className="w-1.5 h-1.5 rounded-full bg-ink/60 mt-2 shrink-0" />
+                          <span>{bullet}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="flex flex-wrap gap-2">
+                      {exp.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-3 py-1 rounded-full bg-surface border border-line font-mono text-[11px] text-muted"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className={`lg:col-span-6 ${isEven ? 'lg:order-2' : 'lg:order-1'}`}>
+                    <ExperienceVisual type={exp.visual} />
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
+              </Reveal>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
